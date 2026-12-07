@@ -6,7 +6,6 @@ end
 local bump = require "libraries/bump"
 local flux = require "libraries/flux"
 
-local title = require "game/title"
 local state = require "game/state"
 local gameflow = require "game/gameflow"
 
@@ -29,7 +28,7 @@ local function reset()
 end
 
 function love.load()
-    title.load(state.dw, state.dh)
+    reset()
 end
 
 local function debugHitboxes()
@@ -54,33 +53,18 @@ function love.keypressed(key, scancode, isrepeat)
 end
 
 function love.mousepressed(x, y, button, istouch, presses)
-    if inTitle then
-        if title.mousepressed(x, y, button) then
-            inTitle = false
-            reset()
-        end
-        return
-    end
+
 end
 
 function love.update(dt)
-    if inTitle then
-        title.update(dt)
-        return
-    end
     flux.update(dt)
     if state.playing then
         gameUpdate(dt)
-    else
-        gameflow.updateIdleAnim(dt)
     end
 end
 
 function love.draw()
-    if inTitle then
-        title.draw()
-        return
-    end
-    -- Misc
+    
+    -- Misc:
     --debugHitboxes()
 end
