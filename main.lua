@@ -9,7 +9,8 @@ local flux = require "libraries/flux"
 local state = require "game/state"
 local gameflow = require "game/gameflow"
 
-local lg = love.graphics
+local dial = require "game/dial"
+local gfx = love.graphics
 
 
 state.dw, state.dh = love.window.getDesktopDimensions()
@@ -20,11 +21,12 @@ local inTitle = true
 
 local function reset()
     love.graphics.setDefaultFilter("nearest", "nearest")
-    lg.setBackgroundColor({1, 1, 1})
+    gfx.setBackgroundColor(love.math.colorFromBytes(22, 23, 24))
 
     state.gameTweens = flux.group()
     state.playing = true
     state.dead = false
+    gfx.setFont(state.font)
 end
 
 function love.load()
@@ -50,6 +52,9 @@ function love.keypressed(key, scancode, isrepeat)
     if key == "return" and state.dead then
         reset()
     end
+    if key == "space" and state.playing then
+        dial:handleSpace()
+    end
 end
 
 function love.mousepressed(x, y, button, istouch, presses)
@@ -60,11 +65,12 @@ function love.update(dt)
     flux.update(dt)
     if state.playing then
         gameUpdate(dt)
+        dial:update(dt)
     end
 end
 
 function love.draw()
-    
+    dial:draw()
     -- Misc:
     --debugHitboxes()
 end
