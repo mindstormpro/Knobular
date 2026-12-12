@@ -22,12 +22,15 @@ state.rng = love.math.newRandomGenerator(love.timer.getTime())
 state.playing = true
 state.dead = false
 
+state.roundRequirement = 100
 
 state.score = 0
 state.scoreText = love.graphics.newText(state.font, "Score: 0")
 state.scoreTextRot = 0
 state.scoreTextColor = love.math.colorFromBytes(255, 255, 255)
-state.scoreTextColorTween = nil
+state.scoreTextRotSpeed = 0
+state.scoreTextRotTime = 0
+state.scoreTextColorTweens = {}
 -- tween group
 state.gameTweens = nil
 

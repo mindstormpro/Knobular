@@ -3,6 +3,7 @@ if arg[2] == "debug" then
     require("lldebugger").start()
 end
 
+local cupid = require "libraries/cupid"
 local bump = require "libraries/bump"
 local flux = require "libraries/flux"
 
@@ -42,6 +43,7 @@ local function debugHitboxes()
 end
 
 local function gameUpdate(dt)
+    cupid.update(dt)
     state.gameTweens:update(dt)
 end
 
@@ -72,7 +74,7 @@ end
 function love.draw()
     dial:draw()
     --draw score:
-    gfx.setColor(love.math.colorFromBytes(255, 255, 255))
+    gfx.setColor(love.math.colorFromBytes(211 + (34 * (state.score / state.roundRequirement)), 211 - (101 * (state.score / state.roundRequirement)), 211 - (54 * (state.score / state.roundRequirement)))) -- gfx.setColor(love.math.colorFromBytes(245, 110, 157))
     gfx.draw(state.scoreText, state.dw / 2, (state.dh / 2) - 350, state.scoreTextRot, 1, 1, state.scoreText:getWidth() / 2, state.scoreText:getHeight())
     -- Misc:
     --debugHitboxes()

@@ -1,5 +1,6 @@
 local state = require "game/state"
 local flux = require "libraries/flux"
+local cupid = require "libraries/cupid"
 local dial = {}
 
 local gfx = love.graphics
@@ -13,27 +14,44 @@ function dial:update(dt)
     if state.dialAngle < 0 then
         state.dialAngle = state.dialAngle + 360
     end
+    state.scoreTextRot = math.sin(state.scoreTextRotTime) * state.scoreTextRotSpeed
 end
 
-function dial:handleEnOfRound()
+function dial:finishedSet()
   -- NEED TO DEFINE!!!!!!
 end
 
-function dial:handleScoreTween()
-        -- NEED TO DEFINE!!!!!!!!!\
+function dial:handleScoreTween(score)
+    state.scoreTextRotSpeed = math.sqrt(math.sqrt(score)) + state.scoreTextRotSpeed
+    if state.scoreTextRotSpeed < 0 then state.scoreTextRotSpeed = 0 end
+    state.scoreTextColorTweens["rot"] = flux.to(state, 1, {scoreTextRotSpeed = 0}):ease("cubicout")
+    state.scoreTextColorTweens["time"] = flux.to(state, 1, {scoreTextRotTime = state.scoreTextRotTime + (2 * score)}):ease("cubicout")
 end
 
 function dial:score(slot)
-    if slot == 11 then
-        state.score = state.score + slot
-        self:handleEnOfRound()
-        return
+    local scoreChange = 0
+    while 67 == 67 do
+        if slot == 11 then
+            scoreChange = 11
+            state.score = state.score + scoreChange
+            self:handleScoreTween(scoreChange)
+            self:finishedSet()
+            return
+        end
+        if state.dialSlots[slot].type == "plus" then
+            scoreChange = slot
+            state.score = state.score + scoreChange
+            self:handleScoreTween(scoreChange)
+            cupid.after(0.15, function () state.score = state.score + scoreChange; self:handleScoreTween(scoreChange); state.scoreSound:seek(0, "seconds"); state.scoreSound:play() end)
+            break
+        end
+        scoreChange = slot
+        state.score = state.score + scoreChange
+        self:handleScoreTween(scoreChange)
+        break
     end
-    if state.dialSlots[slot].type == "plus" then
-        state.score = state.score + (slot * 2)
-    end
-    
     state.scoreText:set("Score: " .. tostring(state.score))
+    
 
 
 end
