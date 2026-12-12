@@ -10,15 +10,53 @@ function dial:update(dt)
     if state.dialAngle > 360 then
         state.dialAngle = state.dialAngle - 360
     end
+    if state.dialAngle < 0 then
+        state.dialAngle = state.dialAngle + 360
+    end
+end
+
+function dial:handleEnOfRound()
+  -- NEED TO DEFINE!!!!!!
+end
+
+function dial:handleScoreTween()
+        -- NEED TO DEFINE!!!!!!!!!\
+end
+
+function dial:score(slot)
+    if slot == 11 then
+        state.score = state.score + slot
+        self:handleEnOfRound()
+        return
+    end
+    if state.dialSlots[slot].type == "plus" then
+        state.score = state.score + (slot * 2)
+    end
+    
+    state.scoreText:set("Score: " .. tostring(state.score))
+
+
 end
 
 function dial:handleSpace()
     if not state.rotating then
         state.rotating = true
-        state.dialTween = flux.to(state, .4, {rotationSpeed = 120}):ease("sinein")
+        state.dialDirection = -1
+        state.dialTween = flux.to(state, .4, {rotationSpeed = 120 * state.dialDirection}):ease("sinein")
     else
-        state.dialDirection = -1 * state.dialDirection
-        state.dialTween = flux.to(state, .4, {rotationSpeed = 120 * state.dialDirection})
+        local slot = ((math.floor((-((state.dialAngle - 360/11) % 360) / (360/11)) + 0.5) - 1) % 11) + 1
+        if slot % 1 > 0.5 then slot = math.ceil(slot) else slot = math.floor(slot) end
+        if not (slot > 11 or slot < 1) then 
+            if state.dialSlots[slot].used == false then
+                state.scoreSound:seek(0, "seconds")
+                state.scoreSound:play()
+                state.dialSlots[slot].used = true
+                dial:score(slot)
+                state.dialDirection = -1 * state.dialDirection
+                state.dialTween = flux.to(state, .4, {rotationSpeed = 120 * state.dialDirection})
+            end
+        end 
+        
     end
 end
 
@@ -38,11 +76,14 @@ function dial:drawShapes()
     gfx.setColor(1, 1, 1) --reset the color, otherwise image could appear dull (not good)
     for i = 1, 11 do
         local type = state.dialSlots[i].type
-        if type ~= nil then
+        if type ~= nil and state.dialSlots[i].used == false then
             if type == "star" then
                 --draw the star for 11
-                local x, y = math.floor(math.cos(math.rad(state.dialAngle + ((360 / 11) * (i - 1)) - 90)) * 215 + state.dialx + 0.5), math.floor(math.sin(math.rad(state.dialAngle + ((360 / 11) * (i - 1)) - 90)) * 215 + state.dialy + 0.5)
+                local x, y = math.floor(math.cos(math.rad(state.dialAngle + ((360 / 11) * (i - 1)) - 90)) * 207 + state.dialx + 0.5), math.floor(math.sin(math.rad(state.dialAngle + ((360 / 11) * (i - 1)) - 90)) * 207 + state.dialy + 0.5)
                 gfx.draw(state.starImg, x, y, math.atan2(state.dialy - y, state.dialx - x) - math.rad(90), 0.14, 0.14, state.starImg:getWidth() / 2, state.starImg:getHeight() / 2)
+            elseif type == "plus" then
+                local x, y = math.floor(math.cos(math.rad(state.dialAngle + ((360 / 11) * (i - 1)) - 90)) * 207 + state.dialx + 0.5), math.floor(math.sin(math.rad(state.dialAngle + ((360 / 11) * (i - 1)) - 90)) * 207 + state.dialy + 0.5)
+                gfx.draw(state.plusImg, x, y, math.atan2(state.dialy - y, state.dialx - x) - math.rad(90), 0.14, 0.14, state.plusImg:getWidth() / 2, state.plusImg:getHeight() / 2)
             end
         end
     end
@@ -52,12 +93,14 @@ function dial:drawNumbers()
     local radius = 200
     gfx.setColor(love.math.colorFromBytes(211, 211, 211))
     for i = 0, 10 do
-        local number = gfx.newText(state.font, tostring(i + 1))
-        local x, y = math.floor(math.cos(math.rad(state.dialAngle + ((360 / 11) * i) - 90)) * radius + state.dialx + 0.5), math.floor(math.sin(math.rad(state.dialAngle + ((360 / 11) * i) - 90)) * radius + state.dialy + 0.5)
-        if i == 10 then
-            gfx.setColor(love.math.colorFromBytes(245, 110, 157))
+        if state.dialSlots[i + 1].used == false then
+            local number = gfx.newText(state.font, tostring(i + 1))
+            local x, y = math.floor(math.cos(math.rad(state.dialAngle + ((360 / 11) * i) - 90)) * radius + state.dialx + 0.5), math.floor(math.sin(math.rad(state.dialAngle + ((360 / 11) * i) - 90)) * radius + state.dialy + 0.5)
+            if i == 10 then
+                gfx.setColor(love.math.colorFromBytes(245, 110, 157))
+            end
+            gfx.draw(number, x, y, math.atan2(state.dialy - y, state.dialx - x) - math.rad(90), 1, 1, number:getWidth() / 2, number:getHeight() / 2)
         end
-        gfx.draw(number, x, y, math.atan2(state.dialy - y, state.dialx - x) - math.rad(90), 1, 1, number:getWidth() / 2, number:getHeight() / 2)
     end
 end
 

@@ -4,6 +4,9 @@ local gfx = love.graphics
 
 function math.clamp(low, n, high) return math.min(math.max(n, low), high) end
 
+-- font
+state.font = gfx.newFont("assets/font.ttf", 64)
+
 -- window
 state.dw, state.dh = nil, nil
 state.scale = 2
@@ -19,6 +22,12 @@ state.rng = love.math.newRandomGenerator(love.timer.getTime())
 state.playing = true
 state.dead = false
 
+
+state.score = 0
+state.scoreText = love.graphics.newText(state.font, "Score: 0")
+state.scoreTextRot = 0
+state.scoreTextColor = love.math.colorFromBytes(255, 255, 255)
+state.scoreTextColorTween = nil
 -- tween group
 state.gameTweens = nil
 
@@ -29,13 +38,15 @@ state.dialy = 0
 state.dialDirection = 1
 state.rotating = false
 state.rotationSpeed = 0
-state.dialSlots = {{used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = "star"}}
+state.dialSlots = {{used = false, type = "plus"}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = "star"}}
 
 -- slot data
 state.starImg = gfx.newImage("assets/dial/11.png")
+state.plusImg = gfx.newImage("assets/dial/plus.png")
+  
 
 
--- font
-state.font = gfx.newFont("assets/font.ttf", 64)
+--sfx
+state.scoreSound = love.audio.newSource("assets/sounds/scoreSound.wav", "static")
 
 return state

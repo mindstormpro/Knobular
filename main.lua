@@ -71,6 +71,9 @@ end
 
 function love.draw()
     dial:draw()
+    --draw score:
+    gfx.setColor(love.math.colorFromBytes(255, 255, 255))
+    gfx.draw(state.scoreText, state.dw / 2, (state.dh / 2) - 350, state.scoreTextRot, 1, 1, state.scoreText:getWidth() / 2, state.scoreText:getHeight())
     -- Misc:
     --debugHitboxes()
 end
