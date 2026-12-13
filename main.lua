@@ -4,7 +4,6 @@ if arg[2] == "debug" then
 end
 
 local cupid = require "libraries/cupid"
-local bump = require "libraries/bump"
 local flux = require "libraries/flux"
 
 local state = require "game/state"
@@ -18,15 +17,32 @@ state.dw, state.dh = love.window.getDesktopDimensions()
 love.window.setMode(0, 0)
 state.px, state.py = state.dw / 2, state.dh / 2
 
-local inTitle = true
-
 local function reset()
     love.graphics.setDefaultFilter("nearest", "nearest")
     gfx.setBackgroundColor(love.math.colorFromBytes(22, 23, 24))
 
     state.gameTweens = flux.group()
-    state.playing = true
+    state.roundRequirement = 1
+    state.playing = false
+    state.inRound = false
     state.dead = false
+    state.rescore = 0
+    state.score = 0
+    state.scoreText = love.graphics.newText(state.font, "Score: 0")
+    state.scoreReqText = love.graphics.newText(state.font, "Score Req: 100")
+    state.scoreTextRot = 0
+    state.scoreTextColor = love.math.colorFromBytes(255, 255, 255)
+    state.scoreTextRotSpeed = 0
+    state.scoreTextRotTime = 0
+    state.scoreTextColorTweens = {}
+    state.dialAngle = 0
+    state.dialx = 0
+    state.dialy = 0
+    state.dialDirection = 1
+    state.rotating = false
+    state.rotationSpeed = 0
+    state.dialSlots = {{used = false, type = "plus"}, {used = false, type = "arrow"}, {used = false, type = "circle"}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = "star"}}
+
     gfx.setFont(state.font)
 end
 
@@ -48,7 +64,7 @@ local function gameUpdate(dt)
         state.gameTweens:update(dt)
         dial:update(dt)
     else
-        -- put selector here
+        flow:selectorUpdate(dt)
     end
     
 end
@@ -62,7 +78,7 @@ function love.keypressed(key, scancode, isrepeat)
     end
     if key == "space" then
         if state.inRound then dial:handleSpace() else
-            state.playing = true; state.inRound = true
+            if state.playing == false then state.playing = true; state.inRound = true end
         end
     end
     
@@ -81,11 +97,16 @@ function love.update(dt)
 end
 
 function love.draw()
-    if state.inRound then
+    if state.playing then
         dial:draw()
-        --draw score:
-        gfx.setColor(love.math.colorFromBytes(211 + (34 * (state.score / state.roundRequirement)), 211 - (101 * (state.score / state.roundRequirement)), 211 - (54 * (state.score / state.roundRequirement)))) -- gfx.setColor(love.math.colorFromBytes(245, 110, 157))
-        gfx.draw(state.scoreText, state.dw / 2, (state.dh / 2) - 350, state.scoreTextRot, 1, 1, state.scoreText:getWidth() / 2, state.scoreText:getHeight())
+        if state.inRound then 
+            dial:draw()
+            --draw score:
+            gfx.setColor(love.math.colorFromBytes(211 + (34 * (state.score / state.roundRequirement)), 211 - (101 * (state.score / state.roundRequirement)), 211 - (54 * (state.score / state.roundRequirement)))) -- gfx.setColor(love.math.colorFromBytes(245, 110, 157))
+            gfx.draw(state.scoreText, state.dw / 2, (state.dh / 2) - 350, state.scoreTextRot, 1, 1, state.scoreText:getWidth() / 2, state.scoreText:getHeight())
+        else
+            flow:drawSelector()
+        end
     elseif state.dead == false then
         flow:drawStartMenu()
     end

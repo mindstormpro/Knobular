@@ -4,5 +4,6 @@
  * [X] create the basic assets from what I have in excalidraw
  * [ ] Make selector UI and death screen
  * [ ] add at least two more slot mods
+ * [ ] add credits for flux.lua and cupid.lua
  * [ ] make itch.io page
  * [ ] SUBMIT!!!

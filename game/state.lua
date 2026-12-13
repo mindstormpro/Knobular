@@ -26,8 +26,10 @@ state.dead = false
 -- UI
 state.selectorImg = gfx.newImage("assets/ui/game/selector.png")
 state.selectorX, state.selectorY = 0, 0
+state.selectorItems = {}
+state.selectedItem = 0
 
-state.roundRequirement = 100
+state.roundRequirement = 1
 
 
 state.rescore = 0
@@ -54,13 +56,17 @@ state.dialSlots = {{used = false, type = "plus"}, {used = false, type = "arrow"}
 
 
 -- slots
-state.validSlots = {"arrow", "plus", "star", "circle"}
+state.validSlots = {"arrow", "plus", "circle", "star"}
 state.slotImages = {}
 state.slotImages["star"] = gfx.newImage("assets/dial/11.png")
 state.slotImages["plus"] = gfx.newImage("assets/dial/plus.png")
 state.slotImages["arrow"] = gfx.newImage("assets/dial/arrow.png")
 state.slotImages["circle"] = gfx.newImage("assets/dial/circle.png")
 
+state.slotDescriptions = {}
+state.slotDescriptions["plus"] = "Scores itself twice when \nscored, effectively doubling the \ngained score."
+state.slotDescriptions["arrow"] = "Triggers and scores the lowest \nadjacent slot without using it."
+state.slotDescriptions["circle"] = "When triggered, the next slot \nyou manually trigger gets \ntriggered twice. "
 
 --sfx
 state.scoreSound = love.audio.newSource("assets/sounds/scoreSound.wav", "static")
