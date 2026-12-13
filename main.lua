@@ -20,28 +20,21 @@ state.px, state.py = state.dw / 2, state.dh / 2
 local function reset()
     love.graphics.setDefaultFilter("nearest", "nearest")
     gfx.setBackgroundColor(love.math.colorFromBytes(22, 23, 24))
-
+    math.randomseed(love.timer.getTime())
     state.gameTweens = flux.group()
     state.roundRequirement = 1
+
     state.playing = false
     state.inRound = false
     state.dead = false
-    state.rescore = 0
-    state.score = 0
-    state.scoreText = love.graphics.newText(state.font, "Score: 0")
-    state.scoreReqText = love.graphics.newText(state.font, "Score Req: 100")
-    state.scoreTextRot = 0
-    state.scoreTextColor = love.math.colorFromBytes(255, 255, 255)
-    state.scoreTextRotSpeed = 0
-    state.scoreTextRotTime = 0
-    state.scoreTextColorTweens = {}
-    state.dialAngle = 0
-    state.dialx = 0
-    state.dialy = 0
-    state.dialDirection = 1
-    state.rotating = false
-    state.rotationSpeed = 0
-    state.dialSlots = {{used = false, type = "plus"}, {used = false, type = "arrow"}, {used = false, type = "circle"}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = nil}, {used = false, type = "star"}}
+    state.closingSelector = false
+    state.lastMouse = false
+
+    state.selectorX, state.selectorY = 0, 0
+    state.selectorItems = {}
+    state.selectedItem = 0
+    state.selectorItemx, state.selectorItemy = 0, 0
+    state.selectedSlot = 1
 
     gfx.setFont(state.font)
 end
@@ -73,22 +66,24 @@ function love.keypressed(key, scancode, isrepeat)
     if key == "escape" then
         love.event.quit()
     end
-    if key == "return" and state.dead then
+    if (key == "return" or "r") and state.dead then
         reset()
     end
     if key == "space" then
-        if state.inRound then dial:handleSpace() else
-            if state.playing == false then state.playing = true; state.inRound = true end
-        end
+        if state.inRound then dial:handleSpace()
+        elseif state.playing == false then state.playing = true; state.inRound = true 
+        elseif state.closingSelector then flow:handleKey(key) end
     end
-    
-end
-
-function love.mousepressed(x, y, button, istouch, presses)
-
+    if key == "right" or key == "left" then
+        if state.closingSelector then flow:handleKey(key) end
+    end
 end
 
 function love.update(dt)
+    if state.lastMouse ~= love.mouse.isDown(1) then
+        state.lastMouse = love.mouse.isDown(1)
+        flow:handleMouse()
+    end
     flux.update(dt)
     if state.playing then
         gameUpdate(dt)

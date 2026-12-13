@@ -22,12 +22,21 @@ state.rng = love.math.newRandomGenerator(love.timer.getTime())
 state.playing = false
 state.inRound = false
 state.dead = false
+state.closingSelector = false
+state.lastMouse = false
+
+
 
 -- UI
+state.deathText = gfx.newText(state.font, "You Ded, Press R to try again :3")
+
+-- selector stuff
 state.selectorImg = gfx.newImage("assets/ui/game/selector.png")
 state.selectorX, state.selectorY = 0, 0
 state.selectorItems = {}
 state.selectedItem = 0
+state.selectorItemx, state.selectorItemy = 0, 0
+state.selectedSlot = 1
 
 state.roundRequirement = 1
 
@@ -64,9 +73,9 @@ state.slotImages["arrow"] = gfx.newImage("assets/dial/arrow.png")
 state.slotImages["circle"] = gfx.newImage("assets/dial/circle.png")
 
 state.slotDescriptions = {}
-state.slotDescriptions["plus"] = "Scores itself twice when \nscored, effectively doubling the \ngained score."
-state.slotDescriptions["arrow"] = "Triggers and scores the lowest \nadjacent slot without using it."
-state.slotDescriptions["circle"] = "When triggered, the next slot \nyou manually trigger gets \ntriggered twice. "
+state.slotDescriptions["plus"] = gfx.newText(state.font, "Scores itself twice when \nscored, effectively \ndoubling the gained score.")
+state.slotDescriptions["arrow"] = gfx.newText(state.font, "Triggers and scores the \nlowest adjacent slot \nwithout using it.")
+state.slotDescriptions["circle"] = gfx.newText(state.font, "When triggered, the next \nslot you manually trigger \ngets triggered twice. ")
 
 --sfx
 state.scoreSound = love.audio.newSource("assets/sounds/scoreSound.wav", "static")
