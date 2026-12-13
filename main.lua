@@ -8,7 +8,7 @@ local bump = require "libraries/bump"
 local flux = require "libraries/flux"
 
 local state = require "game/state"
-local gameflow = require "game/gameflow"
+local flow = require "game/flow"
 
 local dial = require "game/dial"
 local gfx = love.graphics
@@ -44,7 +44,13 @@ end
 
 local function gameUpdate(dt)
     cupid.update(dt)
-    state.gameTweens:update(dt)
+    if state.inRound then
+        state.gameTweens:update(dt)
+        dial:update(dt)
+    else
+        -- put selector here
+    end
+    
 end
 
 function love.keypressed(key, scancode, isrepeat)
@@ -54,9 +60,12 @@ function love.keypressed(key, scancode, isrepeat)
     if key == "return" and state.dead then
         reset()
     end
-    if key == "space" and state.playing then
-        dial:handleSpace()
+    if key == "space" then
+        if state.inRound then dial:handleSpace() else
+            state.playing = true; state.inRound = true
+        end
     end
+    
 end
 
 function love.mousepressed(x, y, button, istouch, presses)
@@ -67,15 +76,20 @@ function love.update(dt)
     flux.update(dt)
     if state.playing then
         gameUpdate(dt)
-        dial:update(dt)
+        
     end
 end
 
 function love.draw()
-    dial:draw()
-    --draw score:
-    gfx.setColor(love.math.colorFromBytes(211 + (34 * (state.score / state.roundRequirement)), 211 - (101 * (state.score / state.roundRequirement)), 211 - (54 * (state.score / state.roundRequirement)))) -- gfx.setColor(love.math.colorFromBytes(245, 110, 157))
-    gfx.draw(state.scoreText, state.dw / 2, (state.dh / 2) - 350, state.scoreTextRot, 1, 1, state.scoreText:getWidth() / 2, state.scoreText:getHeight())
-    -- Misc:
+    if state.inRound then
+        dial:draw()
+        --draw score:
+        gfx.setColor(love.math.colorFromBytes(211 + (34 * (state.score / state.roundRequirement)), 211 - (101 * (state.score / state.roundRequirement)), 211 - (54 * (state.score / state.roundRequirement)))) -- gfx.setColor(love.math.colorFromBytes(245, 110, 157))
+        gfx.draw(state.scoreText, state.dw / 2, (state.dh / 2) - 350, state.scoreTextRot, 1, 1, state.scoreText:getWidth() / 2, state.scoreText:getHeight())
+    elseif state.dead == false then
+        flow:drawStartMenu()
+    end
+    
+        -- Misc:
     --debugHitboxes()
 end
