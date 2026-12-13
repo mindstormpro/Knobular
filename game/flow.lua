@@ -10,6 +10,7 @@ flow.secondaryTitleText = gfx.newText(state.font, "Press Space to Play!")
 
 function flow:startSet()
   state.roundRequirement = math.floor(state.roundRequirement * 1.1)
+  state.scoreReqText = gfx.newText(state.font, "Score Req: " .. tostring(state.roundRequirement))
   state.inRound = true
   state.score = 0
   state.dialDirection = 0
@@ -43,7 +44,7 @@ end
 function flow:handleKey(key)
   if key == "right" then
     state.selectedSlot = state.selectedSlot - 1
-    if state.selectedSlot == 11 then
+    if state.selectedSlot == 0 then
       state.selectedSlot = 10
       flux.to(state, 0.4, {dialAngle = state.dialAngle + ((360/11) * 2)}):ease("cubicout")
     else
@@ -120,6 +121,9 @@ function flow:drawSelector()
 end
 
 function flow:finishSet()
+  state.rotationSpeed = 0
+  state.rotating = false
+  state.dialDirection = 0
   state.inRound = false
   if state.score < state.roundRequirement then
     state.dead = true

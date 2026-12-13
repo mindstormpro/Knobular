@@ -3,9 +3,10 @@
  * [x] get a name (Knobular!!!)
  * [X] create the basic assets from what I have in excalidraw
  * [X] Make selector UI
- * [ ] Make Death screen
- * [ ] Add requirement display
+ * [X] Make Death screen
+ * [X] Add requirement display
  * [ ] (OPTIONAL) add at least two more slot mods
- * [ ] add credits for flux.lua and cupid.lua
+ * [X] add credits for flux.lua and cupid.lua
  * [ ] make itch.io page
  * [ ] SUBMIT!!!
+ * [ ] (BUGFIX) sometimes the cursor gets out of sync with the selected slot for the selector

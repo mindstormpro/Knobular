@@ -38,13 +38,12 @@ state.selectedItem = 0
 state.selectorItemx, state.selectorItemy = 0, 0
 state.selectedSlot = 1
 
-state.roundRequirement = 1
-
+state.roundRequirement = 50
+state.scoreReqText = love.graphics.newText(state.font, "Score Req: 50")
 
 state.rescore = 0
 state.score = 0
 state.scoreText = love.graphics.newText(state.font, "Score: 0")
-state.scoreReqText = love.graphics.newText(state.font, "Score Req: 100")
 state.scoreTextRot = 0
 state.scoreTextColor = love.math.colorFromBytes(255, 255, 255)
 state.scoreTextRotSpeed = 0
